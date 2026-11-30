@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWebUrl, parseApPath, postWebUrl, profileWebUrl, resolveWebRedirect } from './webRedirect.ts';
+import { buildWebUrl, parseApPath, resolveWebRedirect } from './webRedirect.ts';
 
 const uri = 'cckv://con1alice/concrnt.world/profiles/main/posts/abc';
 
@@ -42,24 +42,18 @@ describe('parseApPath', () => {
     });
 });
 
-describe('profileWebUrl / postWebUrl', () => {
-    it('builds world-app routes', () => {
-        expect(profileWebUrl('https://concrnt.world', 'con1alice')).toBe('https://concrnt.world/con1alice');
-        expect(postWebUrl('https://concrnt.world/', uri)).toBe('https://concrnt.world/con1alice/post/abc');
-    });
-
+describe('buildWebUrl', () => {
     it('サブプロフィールの投稿はプロフィール名を挟む', () => {
-        expect(postWebUrl('https://concrnt.world', 'cckv://con1alice/concrnt.world/profiles/sub/posts/abc'))
+        expect(buildWebUrl('https://concrnt.world', { kind: 'post', identifier: 'alice', uri: 'cckv://con1alice/concrnt.world/profiles/sub/posts/abc' }, 'con1alice'))
             .toBe('https://concrnt.world/con1alice/profile/sub/post/abc');
     });
 
     it('標準キーでない投稿は /post/<encoded uri>', () => {
         const other = 'cckv://con1alice/example.com/notes/abc';
-        expect(postWebUrl('https://concrnt.world', other)).toBe(`https://concrnt.world/post/${encodeURIComponent(other)}`);
+        expect(buildWebUrl('https://concrnt.world', { kind: 'post', identifier: 'alice', uri: other }, 'con1alice'))
+            .toBe(`https://concrnt.world/post/${encodeURIComponent(other)}`);
     });
-});
 
-describe('buildWebUrl', () => {
     it('profile and post', () => {
         expect(buildWebUrl('https://concrnt.world', { kind: 'profile', identifier: 'alice' }, 'con1alice'))
             .toBe('https://concrnt.world/con1alice');

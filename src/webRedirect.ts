@@ -31,25 +31,19 @@ export const parseApPath = (pathname: string): WebRedirectTarget | null => {
 };
 
 // world-app webのルートに合わせる: `/:ccid[/profile/:profile]`、`/:ccid[/profile/:profile]/post/:postId`。
-// 標準キー(cckv://<ccid>/concrnt.world/profiles/<profile>/posts/<postId>)以外の投稿は `/post/:uri`(uriはencodeURIComponent)。
-// ブラウザ向けリダイレクトのほか、Person.url / Note.url(リモートの「元のページを開く」)にも使う
-const webBase = (webUrl: string) => webUrl.replace(/\/+$/, '');
-export const profileWebUrl = (webUrl: string, ccid: string): string =>
-    `${webBase(webUrl)}/${encodeURIComponent(ccid)}`;
-export const postWebUrl = (webUrl: string, uri: string): string => {
-    const m = /^cckv:\/\/([^/]+)\/concrnt\.world\/profiles\/([^/]+)\/posts\/([^/]+)$/.exec(uri);
-    if (!m) return `${webBase(webUrl)}/post/${encodeURIComponent(uri)}`;
-    return profileWebUrl(webUrl, m[1])
-        + (m[2] === 'main' ? '' : `/profile/${encodeURIComponent(m[2])}`)
-        + `/post/${encodeURIComponent(m[3])}`;
-};
-
+// 標準キー(cckv://<ccid>/concrnt.world/profiles/<profile>/posts/<postId>)以外の投稿は `/post/:uri`(uriはencodeURIComponent)
 export const buildWebUrl = (webUrl: string, target: WebRedirectTarget, ccid: string): string => {
+    const base = webUrl.replace(/\/+$/, '');
     switch (target.kind) {
         case 'profile':
-            return profileWebUrl(webUrl, ccid);
-        case 'post':
-            return postWebUrl(webUrl, target.uri);
+            return `${base}/${encodeURIComponent(ccid)}`;
+        case 'post': {
+            const m = /^cckv:\/\/([^/]+)\/concrnt\.world\/profiles\/([^/]+)\/posts\/([^/]+)$/.exec(target.uri);
+            if (!m) return `${base}/post/${encodeURIComponent(target.uri)}`;
+            return `${base}/${encodeURIComponent(m[1])}`
+                + (m[2] === 'main' ? '' : `/profile/${encodeURIComponent(m[2])}`)
+                + `/post/${encodeURIComponent(m[3])}`;
+        }
     }
 };
 
