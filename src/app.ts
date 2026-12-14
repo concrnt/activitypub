@@ -175,7 +175,7 @@ app.post("/ap/api/setup", async (c) => {
         return c.json({ error: "Missing authentication information" }, 400);
     }
 
-    const { id } = await c.req.json();
+    const { id } = await c.req.json<{ id?: string }>();
     if (!id) {
         return c.json({ error: "Missing 'id' in request body" }, 400);
     }
@@ -232,7 +232,7 @@ app.post("/ap/api/move", async (c) => {
         return c.json({ error: "Missing authentication information" }, 400);
     }
 
-    const { target } = await c.req.json();
+    const { target } = await c.req.json<{ target?: string }>();
     if (typeof target !== "string" || target.trim() === "") {
         return c.json({ error: "Missing 'target' in request body" }, 400);
     }
@@ -448,7 +448,7 @@ app.post("/ap/api/import", async (c) => {
 
     let uri: unknown;
     try {
-        uri = (await c.req.json()).uri;
+        uri = (await c.req.json<{ uri?: string }>()).uri;
     } catch {
         return c.json({ error: "Invalid JSON body" }, 400);
     }
